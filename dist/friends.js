@@ -64,7 +64,7 @@
       <div class="fl-columns">
         <section class="fl-card fl-site">
           <h2>本站信息</h2>
-          <div class="fl-identity"><img src="art/avatar.png" alt="Yui" width="64" height="64">
+          <div class="fl-identity"><img src="art/avatar.png?v=2" alt="Yui" width="80" height="80">
             <div><strong>Yui’s Space</strong><p>写代码，画点像素，记录日常的奇思妙想。</p></div>
           </div>
           <dl></dl>
