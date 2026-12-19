@@ -26,6 +26,7 @@ $('#theme').onclick=()=>{
   change(()=>theme(light));
 };
 function change(fn){
+  pageTransition.finish();
   if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(fn);
   else fn();
 }
@@ -63,12 +64,14 @@ function aside(){
   return '<aside>'+author()+'<div id="activity"></div><div class="panel tagbox"><h3>'+icon('tags')+'文章标签</h3><div class="chips">'+tags.map(tagLink).join('')+'</div></div></aside>';
 }
 function row(p){return '<a class="row" href="'+postURL(p)+'"><time>'+p.date+'</time><strong>'+escapeHTML(p.title)+'</strong></a>'}
-let grid=pref('layout')==='grid';
+let grid=pref('layout')==='grid', unmountCat;
 function layout(){
   $('#feed').classList.toggle('grid',grid);
   $('#list').setAttribute('aria-pressed',String(!grid));$('#grid').setAttribute('aria-pressed',String(grid));
 }
 function render(){
+  unmountCat?.();
+  unmountCat=null;
   const [,key='',value='']=location.hash.split('/');
   let name='';
   try{name=decodeURIComponent(value)}catch{}
@@ -103,6 +106,7 @@ function render(){
   main.innerHTML='<div class="'+(sidebar?'columns':'single')+'"><section class="primary">'+html+'</section>'+(sidebar?aside():'')+'</div>';
   if(!key){
     layout();
+    unmountCat=mountCat($('aside'),$('#feed'));
     for(const mode of ['list','grid'])$('#'+mode).onclick=()=>{grid=mode==='grid';pref('layout',mode);change(layout)};
   }
   if($('#fold'))$('#fold').onclick=()=>{
@@ -116,7 +120,7 @@ function render(){
 }
 window.onhashchange=()=>{
   modal.close();
-  change(()=>{render();scrollTo(0,0);main.focus({preventScroll:true})});
+  pageTransition.navigate(()=>{render();scrollTo(0,0);main.focus({preventScroll:true})});
 };
 main.addEventListener('click',async event=>{
   if(event.target.matches('button.copy')){
@@ -130,7 +134,7 @@ function search(){
   const result=posts.filter(p=>terms.every(t=>[p.title,p.body,p.tags.join(' '),p.category,p.summary].join(' ').toLowerCase().includes(t)));
   $('#hits').innerHTML=result.map(row).join('')||'<p>没有匹配的文章，换个关键词试试。</p>';
 }
-$('#search').onclick=()=>{input.value='';search();modal.showModal();input.focus()};
+$('#search').onclick=()=>{pageTransition.finish();input.value='';search();modal.showModal();input.focus()};
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal||e.target.closest('a'))modal.close()};
 input.oninput=search;

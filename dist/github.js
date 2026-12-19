@@ -36,11 +36,12 @@
         days.some(([date,count,level]) => !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
           !Number.isSafeInteger(count) || count < 0 || ![0,1,2,3,4].includes(level)) ||
         days.at(-1)[0] < (state.days?.at(-1)?.[0] || '')) throw Error('Incomplete calendar');
-    state.days = days;
+    if (JSON.stringify(days) !== JSON.stringify(state.days)) state.days = days;
   }
   function updateRepos(data) {
-    state.projects = data.filter(r => !r.fork).slice(0,6)
+    const repos = data.filter(r => !r.fork).slice(0,6)
       .map(r => [r.name, r.description, r.language, r.stargazers_count, r.pushed_at]);
+    if (JSON.stringify(repos) !== JSON.stringify(state.projects)) state.projects = repos;
   }
   function node(parent, tag, cls, value) {
     const el = document.createElement(tag);
@@ -72,6 +73,9 @@
     if (!compact) node(status,'span','kg-date',days[0][0]+' 至 '+days.at(-1)[0]);
     const scroller = node(parent,'div','kg-scroll');
     const box = node(scroller,'div','kg-box');
+    // Start on the newest week without measuring the grid during navigation.
+    scroller.dir = 'rtl';
+    box.dir = 'ltr';
     const cols = Math.ceil((days.length+new Date(days[0][0]).getUTCDay())/7);
     box.style.setProperty('--kg-cols', cols);
     const months = compact ? null : node(box,'div','kg-months');
@@ -114,7 +118,7 @@
     node(legend,'span','','少');
     for (let i=0;i<=4;i++) node(legend,'span','kg-day kg-'+i);
     node(legend,'span','','多');
-    scroller.scrollLeft = scroller.scrollWidth;
+    return grid.onpointerleave;
   }
   function projects(parent) {
     parent.replaceChildren();
@@ -133,23 +137,44 @@
     }
     if (!list.children.length) link(list,'kg-more','前往 GitHub 浏览项目',profile);
   }
-  window.renderGithub = function(element, compact = false) {
-    element.replaceChildren();
-    const root = node(element, 'div', compact ? 'kg kg-mini' : 'kg kg-full');
+  const views = new Map();
+  function createView(compact) {
+    const root = document.createElement('div');
+    root.className = compact ? 'kg kg-mini' : 'kg kg-full';
     const panel = node(root,'section','kg-card');
     const row = node(panel,'div','kg-head');
     const title = node(row,'h2','kg-title');
     title.innerHTML = '<svg viewBox="0 0 20 19" width="21" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 0C4.5 0 0 4.38 0 9.8a9.82 9.82 0 0 0 6.84 9.3c.5.09.68-.21.68-.47v-1.88c-2.78.59-3.36-1.16-3.36-1.16-.45-1.14-1.11-1.44-1.11-1.44-.91-.61.07-.6.07-.6 1 .07 1.53 1.01 1.53 1.01.9 1.5 2.34 1.07 2.91.82a2 2 0 0 1 .64-1.31c-2.22-.25-4.56-1.09-4.56-4.85 0-1.07.39-1.95 1.03-2.64-.1-.24-.45-1.25.1-2.6 0 0 .84-.26 2.75 1.01a9.9 9.9 0 0 1 5 0c1.91-1.27 2.75-1.01 2.75-1.01.55 1.35.2 2.36.1 2.6.64.69 1.03 1.57 1.03 2.64 0 3.77-2.34 4.6-4.57 4.84.36.31.68.9.68 1.82v2.75c0 .26.18.57.69.47A9.8 9.8 0 0 0 20 9.8C20 4.38 15.52 0 10 0Z"/></svg>GitHub';
     link(row,'kg-more',compact ? '查看项目' : '@' + user,compact ? '#/github' : profile);
     const graph = node(panel,'div','kg-graph');
-    chart(graph,compact);
+    const recent = compact ? null : node(root,'section','kg-recent');
+    let days = null, repos = null, resetLabel;
+    function sync() {
+      if (days !== state.days && !graph.contains(document.activeElement)) {
+        resetLabel = chart(graph,compact);
+        days = state.days;
+      }
+      if (recent && repos !== state.projects && !recent.contains(document.activeElement)) {
+        projects(recent);
+        repos = state.projects;
+      }
+    }
+    return {root, sync, reset: () => resetLabel?.()};
+  }
+  window.renderGithub = function(element, compact = false) {
+    if (!views.has(compact)) views.set(compact,createView(compact));
+    const view = views.get(compact);
+    view.sync();
+    if (view.root.parentNode !== element) {
+      view.reset();
+      element.replaceChildren(view.root);
+    }
+    const redraw = changed => { if (changed && view.root.isConnected) view.sync(); };
     refresh('dayFetch','https://github-contributions-api.jogruber.de/v4/' + user + '?y=last',updateDays)
-      .then(changed => { if (changed && graph.isConnected && !graph.contains(document.activeElement)) chart(graph,compact); });
+      .then(redraw);
     if (!compact) {
-      const recent = node(root,'section','kg-recent');
-      projects(recent);
       refresh('repoFetch','https://api.github.com/users/' + user + '/repos?sort=pushed&per_page=100',updateRepos)
-        .then(changed => { if (changed && recent.isConnected && !recent.contains(document.activeElement)) projects(recent); });
+        .then(redraw);
     }
   };
 })();

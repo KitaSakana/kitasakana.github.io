@@ -1,0 +1,18 @@
+.rooftop{grid-column:1/-1;align-self:start;min-width:0}
+.rooftop .windowbar{margin:0;font-size:1.18rem;line-height:1.5}
+.rooftop .windowbar span:before{background:#82d9ef}
+.cat-love{display:flex;gap:4px}
+.cat-love svg{width:15px}
+.cat-love .empty{filter:grayscale(1);opacity:.34}
+.cat-scene{position:relative;display:block;width:100%;background:#21184e;overflow:hidden}
+.cat-scene:active{transform:none}
+.cat-scene canvas{width:100%;display:block;image-rendering:pixelated}
+.cat-scene:focus-visible{outline-offset:-4px}
+.cat-say{padding:9px 4px;text-align:center;line-height:1.4;font-size:1rem;color:var(--copy)}
+.cat-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 11px 14px}
+.cat-actions button{background:var(--tint);color:var(--ink);border:2px solid var(--outline);box-shadow:2px 2px var(--shadow);padding:5px 0;font-size:1rem}
+.cat-actions button:hover,.cat-actions button:focus-visible{background:var(--accent);color:var(--bg)}
+.cat-actions button:active{transform:translate(2px,2px);box-shadow:none}
+@media(min-width:721px) and (max-width:920px){.rooftop{grid-column:auto;align-self:stretch}.rooftop .cat-actions{padding-bottom:18px}}
+@media(max-width:920px){#feed .rooftop{grid-column:1/-1;max-width:420px;width:100%;justify-self:center}}
+
