@@ -2,6 +2,10 @@
 
 KitaSakana 的像素风技术博客。文章保存在 [posts](posts/) 里，插画、样式和浏览器脚本在 [dist](dist/) 里。由 GitHub Pages 托管，部署成功后的默认地址为 [kitasakana.github.io](https://kitasakana.github.io/)。
 
+## 换头像
+
+打开 [插画目录](https://github.com/KitaSakana/kitasakana.github.io/tree/main/dist/art)，选择 **Add file → Upload files**，上传一张命名为 `avatar.png` 的正方形 PNG，提交到 `main`。等待 Pages 重新发布，首页、关于和友链会一起更新。左上角的小猫是独立的站点标志。
+
 ## 在 GitHub 上写一篇文章
 
 1. 打开 [posts 目录](https://github.com/KitaSakana/kitasakana.github.io/tree/main/posts)，点 **Add file → Create new file**，文件名例如 `first-note.md`。文件名只用小写英文字母、数字和连字符，发布后尽量不要改名，以免旧链接失效。

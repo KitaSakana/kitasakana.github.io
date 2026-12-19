@@ -50,7 +50,7 @@
     const details = [
       ['站名', "Yui’s Space"],
       ['网址', home],
-      ['头像', new URL('art/cat.svg', home).href],
+      ['头像', new URL('art/avatar.png', home).href],
       ['简介', '写代码，画点像素，记录日常的奇思妙想。']
     ];
     const page = document.createElement('section');
@@ -64,7 +64,7 @@
       <div class="fl-columns">
         <section class="fl-card fl-site">
           <h2>本站信息</h2>
-          <div class="fl-identity"><img src="art/cat.svg" alt="" width="58" height="48">
+          <div class="fl-identity"><img src="art/avatar.png" alt="Yui" width="64" height="64">
             <div><strong>Yui’s Space</strong><p>写代码，画点像素，记录日常的奇思妙想。</p></div>
           </div>
           <dl></dl>
