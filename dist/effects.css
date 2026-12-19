@@ -1,0 +1,42 @@
+/* SVG hotspots follow the actual cursor. No script tracks pointer movement. */
+@media (any-pointer:fine) and (forced-colors:none) {
+  html {
+    --yui-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23341752%22%20d%3D%22M0%200H2V1H3V2H4V3H5V4H6V5H7V6H8V7H9V8H10V9H11V11H8V12H9V14H8V15H6V14H5V12H4V11H3V12H2V13H0Z%22%2F%3E%3Cpath%20fill%3D%22%23fffaff%22%20d%3D%22M1%201H2V2H3V3H4V4H5V5H6V6H7V7H8V8H9V9H10V10H6V11H7V12H8V14H6V12H5V10H3V11H2V12H1Z%22%2F%3E%3Cpath%20fill%3D%22%23ff86bc%22%20d%3D%22M2%204H3V5H4V6H5V7H6V8H7V9H3V10H2Z%22%2F%3E%3Cpath%20fill%3D%22%237defef%22%20d%3D%22M11%202H13V4H11Z%22%2F%3E%3C%2Fsvg%3E") 1 1, auto;
+    --yui-action:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23341752%22%20d%3D%22M4%201H6V2H7V5H9V6H12V7H14V8H15V12H14V14H13V16H5V14H4V13H3V12H2V11H1V10H0V8H1V7H3V2H4Z%22%2F%3E%3Cpath%20fill%3D%22%23fffaff%22%20d%3D%22M4%202H6V8H7V6H8V8H9V7H11V9H12V8H14V12H13V14H12V15H6V14H5V13H4V12H3V11H2V10H1V8H3V9H4Z%22%2F%3E%3Cpath%20fill%3D%22%23ff76ac%22%20d%3D%22M6%209H8V10H9V9H11V11H10V12H9V13H8V12H7V11H6Z%22%2F%3E%3Cpath%20fill%3D%22%23b5a0fb%22%20d%3D%22M6%2014H12V15H6Z%22%2F%3E%3Cpath%20fill%3D%22%2374e9e6%22%20d%3D%22M9%202H11V4H9Z%22%2F%3E%3C%2Fsvg%3E") 10 3, pointer;
+    cursor:var(--yui-cursor);
+  }
+  body :is(a[href],button:enabled,[role=button],summary,select,label[for]) {
+    cursor:var(--yui-action);
+  }
+  body :is(input,textarea,[contenteditable=true],pre,pre code) { cursor:text; }
+  body :disabled { cursor:not-allowed; }
+}
+canvas.yui-burst {
+  position:fixed;
+  display:block;
+  pointer-events:none;
+  user-select:none;
+  z-index:2147483646;
+  width:160px;
+  height:128px;
+  max-width:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:none;
+  image-rendering:pixelated;
+}
+canvas.yui-burst-local { position:absolute; }
+body :is(button:enabled,nav a,a.chip,[role=button]):active {
+  filter:brightness(1.18) saturate(1.25);
+}
+@media (prefers-reduced-motion:no-preference) {
+  body :is(button:enabled,nav a,a.chip,[role=button]):active {
+    scale:.96;
+    translate:0 2px;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  canvas.yui-burst { display:none; }
+  body :is(button:enabled,nav a,a.chip,[role=button]):active { transform:none; }
+}
