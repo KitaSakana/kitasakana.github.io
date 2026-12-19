@@ -9,7 +9,8 @@
 <link rel="preload" href="fonts/fusion-pixel-12px-proportional-zh_hans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="art/cat.svg">
 <link rel="stylesheet" href="style.css?v=3">
-<link rel="stylesheet" href="cat.css">
+<link rel="stylesheet" href="cat.css?v=4">
+<link rel="stylesheet" href="flight.css">
 <link rel="stylesheet" href="effects.css">
 <script defer src="effects.js"></script>
 <link rel="stylesheet" href="github.css">
@@ -21,8 +22,14 @@
 <script defer src="content.js"></script>
 <script defer src="art.js"></script>
 <script defer src="transition.js"></script>
-<script defer src="cat.js"></script>
-<script defer src="app.js?v=3"></script>
+<script defer src="kitten.js"></script>
+<script defer src="horizon.js"></script>
+<script defer src="whale.js"></script>
+<script defer src="tide.js"></script>
+<script defer src="postcard.js"></script>
+<script defer src="flight.js"></script>
+<script defer src="cat.js?v=4"></script>
+<script defer src="app.js?v=4"></script>
 </head>
 <body>
 <header>
@@ -47,7 +54,7 @@
 </div>
 <main class="wrap" tabindex="-1"></main>
 <footer>© 2026 Yui <span></span> Made with pixels &amp; code</footer>
-<dialog aria-label="搜索文章">
+<dialog id="search-box" aria-label="搜索文章">
  <div class="searchbox"><span></span><input id="query" type="search" aria-label="关键词" placeholder="搜索标题、标签或正文…" autocomplete="off"><button aria-label="关闭搜索" id="close"></button></div>
  <div id="hits" aria-live="polite"></div>
 </dialog>

@@ -1,0 +1,49 @@
+body:has(#flight[open]){overflow:hidden}
+#flight{position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;margin:0;border:0;box-shadow:none;color:#fff;background:#100d32;isolation:isolate;user-select:none;overscroll-behavior:none;font-family:Fusion,sans-serif}
+#flight[open]{animation:takeoff .55s cubic-bezier(.16,.77,.15,1) both}
+@keyframes takeoff{from{clip-path:circle(2% at 54% 36%)}to{clip-path:circle(125% at 50% 50%)}}
+#flight canvas[tabindex]{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;outline:none;cursor:crosshair}
+.sky-hud,.voyage-end,.sky-guide{position:absolute;z-index:1;pointer-events:none;text-shadow:0 2px #151130,0 0 10px #150d40}
+.sky-hud{top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(15px,3vw,40px);padding-top:max(env(safe-area-inset-top),clamp(15px,3vw,40px));background:linear-gradient(#100d3388,transparent)}
+.flight-log{display:flex;gap:18px;align-items:center;line-height:1.25}
+.flight-log h2{font-size:clamp(22px,2.3vw,35px);font-weight:400;letter-spacing:.07em}
+.flight-log span{color:#ffdf92;font-size:1.35rem;white-space:nowrap}
+#flight button,#flight a{font:inherit;font-size:1.1rem;pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:6px 15px;background:#171432cc;color:#f9f5ff;border:2px solid #c0b2fc;box-shadow:3px 3px #181433;transition:.2s}
+#flight :is(button,a):hover{background:#44346a;transform:translateY(-2px)}
+.sky-guide{bottom:7%;left:6%;width:88%;text-align:center}
+.sky-guide strong{display:block;font-size:clamp(1.3rem,2.2vw,2rem);font-weight:400}
+.sky-guide small{font-size:1.05rem;color:#e0ddfe}
+.sky-guide p{font-size:clamp(1rem,1.65vw,1.45rem);margin:4px 0}
+.sky-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sky-controls{display:flex;gap:12px}
+#flight .sea-sound[aria-pressed=true]{color:#80edff}
+@media(max-width:500px){
+ .sky-controls{gap:6px}
+ #flight .sky-controls button{padding:3px 7px;font-size:.93rem;min-height:36px}
+ .flight-log{flex-direction:column;gap:2px;align-items:start}
+}
+#flight .star-node{border:0;box-shadow:none;position:absolute;width:54px;height:54px;transform:translate(-50%,-50%);padding:0;color:#fff1b2;background:none;font-size:2rem;line-height:1;filter:drop-shadow(0 0 9px #ffb045);animation:reveal-star .4s ease-out}
+#flight .star-node:is(:hover,:focus-visible,[aria-pressed=true]){transform:translate(-50%,-50%) scale(1.3);color:white;filter:drop-shadow(0 0 12px #ffda7f);outline:2px dashed #fff9}
+@keyframes reveal-star{from{opacity:0}to{opacity:1}}
+.voyage-end{text-align:center;bottom:max(5%,env(safe-area-inset-bottom));width:100%;padding:0 12px;animation:rise .55s ease-out both}
+.voyage-end p{color:#e0d8ff;font-size:1rem}
+#flight .story-link{display:block;width:fit-content;max-width:95%;margin:3px auto 15px;line-height:1.35;background:none;box-shadow:none;border:0;padding:0;min-height:32px;color:white;font-size:clamp(1.3rem,2.4vw,2rem);text-wrap:balance}
+#flight .story-link:hover{color:#ffdd98;text-decoration:underline}
+#flight .story-link[hidden]{display:none}
+#flight .story-link::after{content:" ▶";font-size:.65em;color:#ffe5a4}
+#flight .save-card{background:#fce3f2;color:#322149;border-color:white;margin-right:12px}
+#flight .save-card:hover{background:#fff7d5}
+@media(max-width:600px){
+ .flight-log{gap:8px}.flight-log span{font-size:1rem}
+ #flight button,#flight a{font-size:1rem;padding:5px 11px}
+ .sky-guide{bottom:6%}.sky-guide small{font-size:.96rem}
+ #flight .star-node{width:38px;height:38px;min-height:38px}
+ .voyage-end{bottom:3%}
+}
+@media(max-height:530px){
+ .voyage-end{bottom:8px}.voyage-end p{display:none}
+ #flight .story-link{min-height:26px;margin:0 auto 6px;font-size:1.1rem}
+ .sky-hud{padding:8px 18px}.sky-guide{bottom:3%}
+ #flight button{min-height:34px;font-size:1rem;padding:2px 10px}
+}
+@media(prefers-reduced-motion:reduce){#flight[open],#flight .star-node,.voyage-end{animation:none}}

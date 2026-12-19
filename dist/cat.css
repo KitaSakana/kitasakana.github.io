@@ -1,18 +1,41 @@
-.rooftop{grid-column:1/-1;align-self:start;min-width:0}
-.rooftop .windowbar{margin:0;font-size:1.18rem;line-height:1.5}
-.rooftop .windowbar span:before{background:#82d9ef}
-.cat-love{display:flex;gap:4px}
+.night-cat{position:absolute;left:54%;bottom:8.5%;width:0;height:0;z-index:2;--unit:clamp(2.3px,.208vw,3.4px)}
+.kitten{position:absolute;display:block;width:calc(55 * var(--unit));height:calc(40 * var(--unit));bottom:0;left:calc(-30 * var(--unit));overflow:visible;filter:drop-shadow(0 0 8px #c892ff88)}
+.kitten canvas{width:calc(108 * var(--unit));position:absolute;bottom:calc(-2 * var(--unit));left:calc(-24 * var(--unit));image-rendering:pixelated;pointer-events:none}
+.kitten:hover{filter:drop-shadow(0 0 8px #fff7cc);transform:translateY(-4px)}
+.launch-strip{position:absolute;right:calc(40 * var(--unit));bottom:calc(5 * var(--unit))}
+.launch{position:relative;display:flex;align-items:center;gap:11px;padding:9px 17px 10px 13px;background:#fff1fa;color:#302055;white-space:nowrap;font-size:1.3rem;line-height:1.35;box-shadow:0 -3px #2b194d,0 3px #2b194d,-3px 0 #2b194d,3px 0 #2b194d,inset 0 -4px #d6bef3,0 6px #9d70d9,0 9px #251b47,0 2px 25px #eeaffd99;animation:cat-float 3s ease-in-out infinite}
+.launch:after{content:"";position:absolute;left:100%;top:38%;width:11px;height:15px;background:#fff1fa;clip-path:polygon(0 0,45% 0,45% 25%,72% 25%,72% 45%,100% 45%,100% 65%,72% 65%,72% 80%,45% 80%,45% 100%,0 100%)}
+.launch span{font-size:.85rem;color:#b34d8c}
+.launch:hover,.launch:focus-visible{background:#fffcd9;color:#733279}
+.launch:hover:after{background:#fffcd9}
+.launch:hover svg{transform:translate(2px,-2px)}
+@keyframes cat-float{50%{translate:0 -4px}}
+.play-tray{position:absolute;bottom:calc(52 * var(--unit));left:50%;transform:translateX(-50%);min-width:236px;padding:10px 12px;background:#191530fa;color:#fff;border:2px solid #cec2ff;box-shadow:4px 4px #2d1f52;z-index:4}
+.pet-status,.pet-row,.cat-love{display:flex;align-items:center;gap:8px;font-size:1rem}
+.pet-status{justify-content:space-between}
+.pet-status button{font-size:1.25rem;width:22px}
+.pet-row button{border:1px solid #9383c3;background:#383064;flex:1;color:white;padding:4px 3px;font-size:1rem}
+.pet-row button:hover{background:#63498f}
+.cat-love{margin-top:10px;justify-content:center}
 .cat-love svg{width:15px}
-.cat-love .empty{filter:grayscale(1);opacity:.34}
-.cat-scene{position:relative;display:block;width:100%;background:#21184e;overflow:hidden}
-.cat-scene:active{transform:none}
-.cat-scene canvas{width:100%;display:block;image-rendering:pixelated}
-.cat-scene:focus-visible{outline-offset:-4px}
-.cat-say{padding:9px 4px;text-align:center;line-height:1.4;font-size:1rem;color:var(--copy)}
-.cat-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 11px 14px}
-.cat-actions button{background:var(--tint);color:var(--ink);border:2px solid var(--outline);box-shadow:2px 2px var(--shadow);padding:5px 0;font-size:1rem}
-.cat-actions button:hover,.cat-actions button:focus-visible{background:var(--accent);color:var(--bg)}
-.cat-actions button:active{transform:translate(2px,2px);box-shadow:none}
-@media(min-width:721px) and (max-width:920px){.rooftop{grid-column:auto;align-self:stretch}.rooftop .cat-actions{padding-bottom:18px}}
-@media(max-width:920px){#feed .rooftop{grid-column:1/-1;max-width:420px;width:100%;justify-self:center}}
+.cat-love .empty{filter:grayScale(1);opacity:.4}
+#hero .intro{margin-top:-2%}
+@media(min-width:921px) and (max-width:1100px){.night-cat{left:55%}}
+@media(max-width:920px){
+ .night-cat{left:53%;--unit:2px}
+ .launch{font-size:1.12rem;padding:7px 11px 9px;gap:7px}
+ #hero .intro{margin-top:-3%}
+}
+@media(max-width:720px){
+ #hero{height:clamp(415px,56svh,470px);background-position:68% center}
+ #hero .intro{margin-top:-8px}
+ .night-cat{left:73%;bottom:7%;--unit:2.25px}
+ .launch-strip{right:calc(38 * var(--unit));bottom:12px}
+ .launch{font-size:1.2rem;padding:8px 13px 10px}
+ .play-tray{left:auto;right:-19vw;transform:none}
+ #hero #music{right:0;bottom:auto;top:111px;padding:6px 9px;font-size:0;gap:0}
+ #hero #music b{margin-left:7px}
+}
+@media(max-width:370px){.night-cat{left:76%;--unit:1.95px}.launch{padding:7px;font-size:1.1rem}}
+@media(prefers-reduced-motion:reduce){.launch{animation:none}}
 

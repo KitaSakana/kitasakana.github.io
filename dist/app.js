@@ -1,5 +1,5 @@
 const $ = selector=>document.querySelector(selector);
-const main=$('main'), modal=$('dialog'), input=$('#query');
+const main=$('main'), modal=$('#search-box'), input=$('#query');
 const escapeHTML = text=>String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tags=[...new Set(posts.flatMap(p=>p.tags))], cats=[...new Set(posts.map(p=>p.category))];
 const routes=[['','home','首页'],['archive','archive','归档'],['tags','tags','标签'],['friends','link','友链'],['about','about','关于']];
@@ -106,7 +106,7 @@ function render(){
   main.innerHTML='<div class="'+(sidebar?'columns':'single')+'"><section class="primary">'+html+'</section>'+(sidebar?aside():'')+'</div>';
   if(!key){
     layout();
-    unmountCat=mountCat($('aside'),$('#feed'));
+    unmountCat=mountCat($('#hero'));
     for(const mode of ['list','grid'])$('#'+mode).onclick=()=>{grid=mode==='grid';pref('layout',mode);change(layout)};
   }
   if($('#fold'))$('#fold').onclick=()=>{
@@ -139,7 +139,7 @@ $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal||e.target.closest('a'))modal.close()};
 input.oninput=search;
 document.addEventListener('keydown',e=>{
-  if(e.key==='/'&&!modal.open&&!e.target.matches('input, textarea')&&!e.target.isContentEditable){e.preventDefault();$('#search').click()}
+  if(e.key==='/'&&!document.querySelector('dialog[open]')&&!e.target.matches('input, textarea')&&!e.target.isContentEditable){e.preventDefault();$('#search').click()}
   if(e.key==='Enter'&&e.target===input)$('#hits a')?.click();
 });
 render();
