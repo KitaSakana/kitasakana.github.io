@@ -23,7 +23,7 @@ function launchFlight(onReturn) {
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   const events=new AbortController();
   const listen=(obj,key,fn)=>obj.addEventListener(key,fn,{signal:events.signal});
-  let w,h,background,raf,resizeTimer,closed=false;
+  let w,h,k,background,raf,resizeTimer,closed=false;
   const keys=new Set();
   const clamp=(n,min=0,max=1)=>Math.max(min,Math.min(max,n));
   const ease=t=>t*t*(3-2*t);
@@ -31,6 +31,7 @@ function launchFlight(onReturn) {
   const lights=[ [.65,.55],[.32,.43],[.48,.27],[.77,.38],[.56,.62],[.22,.31] ];
   const tracks=Array.from({length:175},()=>({a:Math.random()*tan,z:Math.random(),speed:.12+Math.random()*.21}));
   const points=[], fragments=[],trail=[];
+  const dust=['#99faff','#c3abff','#8dc6ff','#fcf3ff'];
   let count,elapsed,lastTime,age,ascent,finishAt,rx,px,py,dx,dy,assisted;
   let comet, star;
   function size(){
@@ -38,6 +39,8 @@ function launchFlight(onReturn) {
     const width=Math.max(1,Math.round(innerWidth*scale)), height=Math.max(1,Math.round(innerHeight*scale));
     if(w===width && h===height)return;
     canvas.width=w=width;canvas.height=h=height;
+    // Leave room for ear tips above the highest light and the tail at the left edge.
+    k=Math.min(1.28,Math.max(.7,Math.min(w,h)/340),w/280,h/280);
     ctx.imageSmoothingEnabled=false;
     background=createHorizon(w,h);
   }
@@ -45,13 +48,14 @@ function launchFlight(onReturn) {
     const [x,y]=lights[count];
     // Keep the first light above the boats. Later stars vary on every trip.
     star=count?{x:x+(Math.random()-.5)*.105,y:y+(Math.random()-.5)*.08}:{x,y};
+    if(innerHeight<430)star.y=clamp(star.y,.27,.6);
     age=0;assisted=false;
   }
   function restart(){
     elapsed=count=age=ascent=finishAt=0;
     points.length=fragments.length=trail.length=0;
     status.textContent='';
-    px=dx=.29;py=dy=.71;rx=0;comet=0;
+    px=dx=.29;py=dy=innerHeight<430?.61:.71;rx=0;comet=0;
     get('.save-card').textContent='保存夜航明信片';
     guide.hidden=false;end.hidden=true;atlas.replaceChildren();
     log.textContent='★ 0 / 6';
@@ -91,9 +95,10 @@ function launchFlight(onReturn) {
   }
   function collect(){
     tide.chime(count);
-    for(let i=0;i<30;i++){
+    for(let i=0;!reduced.matches&&i<24+3*count;i++){
       const angle=Math.random()*tan, speed=25+105*Math.random();
-      fragments.push({x:star.x,y:star.y,age:0,dx:speed*Math.cos(angle),dy:speed*Math.sin(angle)});
+      fragments.push({x:star.x,y:star.y,age:0,dx:speed*Math.cos(angle),dy:speed*Math.sin(angle),
+        color:i%5?dust[i%4]:'#ffe79a'});
     }
     points.push(star);
     count++;
@@ -109,7 +114,8 @@ function launchFlight(onReturn) {
   }
   function flyTo(x,y){
     if(finishAt)return;
-    dx=clamp(x,.1,.9);dy=clamp(y,.18,.78);assisted=false;
+    dx=clamp(x,Math.max(.1,40*k/w),Math.min(.9,1-28*k/w));
+    dy=clamp(y,Math.max(.18,56*k/h),.78);assisted=false;
   }
   function steer(e){
     if(e.pointerType==='touch' && e.type==='pointermove' && !e.buttons)return;
@@ -150,7 +156,7 @@ function launchFlight(onReturn) {
     ascent+=(dest-ascent)*(reduced.matches?1:1-Math.exp(-dt*2.1));
     for(const f of fragments)f.age+=dt;
     while(fragments.length&&fragments[0].age>1)fragments.shift();
-    trail.unshift({x:px,y:py,t:elapsed});
+    if(!reduced.matches)trail.unshift({x:px,y:py,t:elapsed});
     while(trail.length>1 && elapsed-trail.at(-1).t>.36)trail.pop();
   }
   function gold(x,y,r,t){
@@ -173,6 +179,32 @@ function launchFlight(onReturn) {
       ctx.fillRect(Math.floor((i-5)*k),Math.floor((j-5)*k),Math.ceil(k),Math.ceil(k));
     }});
     ctx.restore();
+  }
+  // Helical wisps gather behind the silhouette, then settle to a loose wake.
+  function stardust(x,y,t,awakening){
+    if(reduced.matches||!awakening)return;
+    const bloom=4*awakening*(1-awakening);
+    const strength=Math.max(bloom,comet*.7);
+    const radius=k*(36+strength*13);
+    const halo=ctx.createRadialGradient(x,y-21*k,0,x,y-21*k,radius);
+    halo.addColorStop(0,'#9feeff');halo.addColorStop(.59,'#8d8cff99');halo.addColorStop(1,'#794fff00');
+    ctx.globalAlpha=awakening*.32+strength*.43;
+    ctx.fillStyle=halo;
+    ctx.fillRect(x-radius,y-21*k-radius,2*radius,2*radius);
+    for(let i=0;i<34;i++){
+      const q=(t*.67+i*.618)%1;
+      const phase=q*tan+i*2.4;
+      const a=Math.round(x+Math.sin(phase)*(23+8*Math.sin(i*4)+bloom*7)*k);
+      const b=Math.round(y+(12-q*70)*k);
+      const density=clamp(8+count*1.5+strength*23-i);
+      if(!density)continue;
+      ctx.globalAlpha=density*Math.sin(q*Math.PI)*clamp(awakening+.65*bloom);
+      ctx.fillStyle=dust[i%4];
+      if(i%5===0&&q>.25&&q<.7){
+        ctx.fillRect(a-2,b,5,1);ctx.fillRect(a,b-2,1,5);
+      }else ctx.fillRect(a,b,1+i%2,1+i%2);
+    }
+    ctx.globalAlpha=1;
   }
   function night(t){
     background(ctx,t,ascent,!reduced.matches);
@@ -206,22 +238,26 @@ function launchFlight(onReturn) {
       ctx.fillStyle='#ffeba6';ctx.fillRect(p.x*w-2,p.y*h,5,1);ctx.fillRect(p.x*w,p.y*h-2,1,5);
     }
     ctx.restore();
+    const awakening=reduced.matches?1:ease(clamp((elapsed-.6)/1.8));
     if(star)gold(star.x*w,star.y*h,clamp(Math.min(w,h)*.043,9,17)*(.98+Math.sin(t*4)*.07),t);
     if(!reduced.matches)for(const f of fragments){
       const age=f.age;
-      ctx.globalAlpha=(1-age)**2;ctx.fillStyle=age<.25?'#fffad4':'#ffbf85';
-      ctx.fillRect(Math.round(f.x*w+f.dx*age),Math.round(f.y*h+f.dy*age+28*age*age),3,3);
+      ctx.globalAlpha=(1-age)**2;ctx.fillStyle=age<.16?'#fffad4':f.color;
+      const side=age<.3?3:2;
+      ctx.fillRect(Math.round(f.x*w+f.dx*age),Math.round(f.y*h+f.dy*age+28*age*age),side,side);
     }
     ctx.globalAlpha=1;
-    const k=clamp(Math.min(w,h)/340,.76,1.28);
-    const x=px*w,y=py*h;
-    for(let i=trail.length-1;i>0;i--){
+    // Clamp only the sprite after a resize, not the pointer or collision target.
+    const x=clamp(px*w,40*k,w-28*k),y=clamp(py*h,56*k,h-21*k);
+    for(let i=trail.length-1;!reduced.matches&&i>0;i--){
       const b=trail[i],q=(elapsed-b.t)/.36;
-      ctx.globalAlpha=.72*(1-q);ctx.fillStyle=i%3?'#ffbb4e':'#ffefb5';
-      ctx.fillRect(b.x*w-5+q*4,b.y*h+q*42,10-q*8,6);
+      ctx.globalAlpha=.72*(1-q);
+      ctx.fillStyle=awakening>q?dust[i%4]:i%3?'#ffbb4e':'#ffefb5';
+      ctx.fillRect(Math.round(b.x*w-(5-q*4)*k),Math.round(b.y*h+q*32*k),Math.ceil((10-q*8)*k),Math.ceil(6*k));
     }
     ctx.globalAlpha=1;
-    drawKitten(ctx,x,y-4*k+1.5*Math.sin(t*3),k,t,'fly',0,rx);
+    stardust(x,y,t,awakening);
+    drawKitten(ctx,x,y-4*k+1.5*k*Math.sin(t*3),k,t,'fly',0,rx,awakening);
   }
   function tick(now){
     if(closed)return;

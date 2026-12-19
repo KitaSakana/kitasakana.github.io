@@ -14,10 +14,10 @@ function mountCat(hero) {
         </svg>星海夜航<span aria-hidden="true">▶</span>
       </button>
     </div>
-    <button class="kitten" aria-label="和小夜玩，展开互动" aria-expanded="false">
+    <button class="kitten" aria-label="和小夜玩，展开互动" aria-expanded="false" aria-controls="kitten-actions">
       <canvas width="108" height="62" aria-hidden="true"></canvas>
     </button>
-    <div class="play-tray" hidden>
+    <div class="play-tray" id="kitten-actions" hidden>
       <div class="pet-status"><span role="status">喵？想玩什么？</span><button aria-label="收起互动">×</button></div>
       <div class="pet-row"><button>摸摸头</button><button>喂小鱼</button><button>逗猫棒</button></div>
       <div class="cat-love" role="img"></div>
@@ -45,13 +45,17 @@ function mountCat(hero) {
     if(u===1)action='idle';
     const t=reduced.matches?0:now/1000;
     ctx.clearRect(0,0,108,62);
-    ctx.fillStyle='#211436b5';ctx.fillRect(30,59,47,3);
+    // Keep the shadow on the rail while the paws leave the ground.
+    const lift=action==='play'?Math.sin(Math.PI*u):0;
+    const inset=Math.round(5*lift);
+    ctx.fillStyle='#28163d70';ctx.fillRect(37+inset,59,38-inset*2,2);
+    ctx.fillStyle='#130e2fba';ctx.fillRect(41+inset,60,30-inset*2,1);
     if(!reduced.matches){
-      for(let i=0;i<16;i++) {
-        const a=(i*2.4+t*.65), k=(i/16+t*.32)%1;
-        ctx.globalAlpha=.88*Math.sin(Math.PI*k);
+      for(let i=0;i<12;i++) {
+        const a=(i*2.4+t*.65), k=(i/12+t*.32)%1;
+        ctx.globalAlpha=(tray.hidden?.7:1)*Math.sin(Math.PI*k);
         ctx.fillStyle=['#fff3aa','#ffbce0','#a3f7ff'][i%3];
-        ctx.fillRect(Math.round(54+Math.sin(a)*(24+i)),Math.round(59-51*k),i%3?1:2,i%3?1:2);
+        ctx.fillRect(Math.round(58+Math.sin(a)*(22+i)),Math.round(59-56*k),i%4?1:2,i%4?1:2);
       }
       ctx.globalAlpha=1;
     }
@@ -89,10 +93,13 @@ function mountCat(hero) {
     toggle(false);
     closeFlight=launchFlight(()=>{closeFlight=null;wake()});
   };
-  function track(e){aim=Math.max(-1,Math.min(1,(e.clientX-innerWidth*.54)/160))}
+  function track(e){
+    const center=actor.getBoundingClientRect?.().left ?? innerWidth*.54;
+    aim=Math.max(-1,Math.min(1,(e.clientX-center)/Math.min(innerWidth*.22,160)));
+  }
   function reset(){aim=0}
   const io=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;wake()});
-  io.observe(actor);
+  io.observe(kitten);
   hero.addEventListener('pointermove',track);
   hero.addEventListener('pointerleave',reset);
   document.addEventListener('pointerdown',outside);

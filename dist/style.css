@@ -27,7 +27,7 @@ nav a[aria-current]:after,nav a:hover:after{transform:scaleX(1)}
 .actions{gap:10px}
 .actions button{justify-content:center;width:38px;height:38px;font-size:1.18rem;border-radius:0}
 .actions button:hover{background:#ffffff19}
-#hero{height:clamp(398px,33.333vw,660px);position:relative;overflow:hidden;background:linear-gradient(90deg,#16104744,transparent 65%),url('art/hero.png') center 42%/cover no-repeat}
+#hero{height:clamp(398px,33.333vw,660px);position:relative;overflow:hidden;background:linear-gradient(90deg,#16104744,transparent 65%),url('art/hero.png?v=moon1') center 42%/cover no-repeat}
 #hero:after{position:absolute;content:"";inset:auto 0 0;height:14%;background:linear-gradient(transparent,var(--bg));pointer-events:none}
 #hero em{position:absolute;width:3px;height:3px;background:white;animation:twinkle 4s infinite ease-in-out;opacity:0;pointer-events:none}
 @keyframes twinkle{0%,80%,100%{opacity:0}90%{opacity:.9;box-shadow:0 0 8px #fff}}
@@ -105,7 +105,7 @@ main.wrap{margin-top:36px;outline:none}
 .tagbox .icon{color:var(--accent)}
 footer{text-align:center;font-size:.875rem;color:var(--muted);padding:52px 0}
 footer svg{width:15px;margin:0 5px}
-.inner header{position:relative;background:linear-gradient(#14133899,#20163fc9),url(art/hero.png) center 20%/cover}
+.inner header{position:relative;background:linear-gradient(#14133899,#20163fc9),url(art/hero.png?v=moon1) center 20%/cover}
 .inner #hero{display:none}
 .single{max-width:960px;margin:auto}
 .primary>h1{margin-bottom:24px}
